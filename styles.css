@@ -170,3 +170,65 @@ h1, h2, p { margin: 0; }
 #toast { position: fixed; left: 50%; top: calc(var(--top) + 12px); transform: translate(-50%, -140%); max-width: calc(100% - 32px); width: max-content; background: var(--light); color: var(--ink); border-radius: 22px; padding: 12px 18px; font-size: 14px; line-height: 1.35; z-index: 30; transition: transform .25s ease; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
 #toast.show { transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+/* ---------- "Story tape" player skin ---------- */
+.tape { position: relative; min-height: 100vh; min-height: 100dvh; gap: 14px; color: #3E392F; background: linear-gradient(180deg, #ECE6D8, #DCD5C4); padding: calc(var(--top) + 14px) 16px calc(var(--bottom) + 18px); }
+.tape::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--top); background: #2E2B27; }
+.tape :focus-visible { outline-color: #2E2B27; }
+.tp-top { display: flex; align-items: center; justify-content: space-between; }
+.tp-btn { width: 44px; height: 44px; border-radius: 22px; background: #D8D1C1; box-shadow: inset 0 2px 4px rgba(0,0,0,.22); display: flex; align-items: center; justify-content: center; color: #3E392F; }
+.tp-brand { font: 700 12px 'Space Mono', monospace; letter-spacing: .22em; color: #5E574A; }
+.tp-grille { flex: 1; min-height: 72px; border-radius: 16px; background-color: #DDD6C6; background-image: radial-gradient(circle, #36312A 3px, transparent 3.6px); background-size: 14px 14px; background-position: center; box-shadow: inset 0 2px 6px rgba(0,0,0,.18); }
+.tp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tp-sleep { display: flex; align-items: center; gap: 10px; min-height: 46px; color: #5E574A; flex-shrink: 0; }
+.tp-sleep-l { font: 700 11px 'Space Mono', monospace; letter-spacing: .1em; }
+.tp-sw { display: flex; flex-direction: column; gap: 3px; }
+.tp-track { position: relative; display: block; width: 128px; height: 24px; border-radius: 5px; background: #2A2723; box-shadow: inset 0 2px 3px rgba(0,0,0,.6); }
+.tp-knob { position: absolute; top: 3px; width: 26px; height: 18px; border-radius: 3px; background: repeating-linear-gradient(90deg, #E9E2D2 0 3px, #C9C1AF 3px 4px); box-shadow: 0 1px 2px rgba(0,0,0,.5); transition: left .15s ease; }
+.tp-ticks { display: flex; font: 700 10px 'Space Mono', monospace; }
+.tp-ticks span { width: 32px; text-align: center; }
+.tp-dev { min-width: 0; height: 44px; padding: 0 14px; border-radius: 22px; background: #D8D1C1; box-shadow: inset 0 2px 4px rgba(0,0,0,.22); display: flex; align-items: center; gap: 8px; font: 700 11px 'Space Mono', monospace; letter-spacing: .06em; color: #3E392F; }
+.tp-dev-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-led { flex-shrink: 0; width: 8px; height: 8px; border-radius: 4px; background: #8C6A63; }
+.tape.playing .tp-led { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.tp-bezel { border: 3px solid #2E2B27; border-radius: 16px; background: #E9E3D5; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tp-win { position: relative; width: 100%; height: 206px; border-radius: 8px; background: #2B2926; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tp-win::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 0 46%, rgba(255,255,255,.07) 46% 62%, transparent 62%); pointer-events: none; }
+.tp-cass { position: relative; flex-shrink: 0; width: 310px; height: 196px; border-radius: 10px; background: #2F2D2A; box-shadow: inset 0 0 0 1px #45423D; }
+.tp-screw { position: absolute; width: 7px; height: 7px; border-radius: 4px; background: #1B1917; }
+.tp-label { position: absolute; left: 12px; top: 12px; width: 286px; height: 140px; border-radius: 6px; background: #F1E8D2; overflow: hidden; }
+.tp-title { position: absolute; left: 14px; right: 14px; top: 6px; font-family: 'Permanent Marker', cursive; font-weight: 400; line-height: 32px; color: #1E1B16; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-band { position: absolute; left: 0; top: 44px; width: 286px; height: 76px; background: var(--red); }
+.tp-side { position: absolute; left: 10px; top: 19px; width: 26px; height: 36px; border: 2px solid #F1E8D2; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #F1E8D2; font: 700 17px/1 'Space Mono', monospace; }
+.tp-side span { font-size: 6px; letter-spacing: .05em; margin-top: 2px; }
+.tp-reelwin { position: absolute; left: 48px; top: 9px; width: 190px; height: 58px; border-radius: 29px; background: #191715; overflow: hidden; }
+.tp-spool { position: absolute; border-radius: 50%; background: #4A2E1E; transition: width .4s, height .4s, left .4s, top .4s; }
+.tp-glass { position: absolute; left: 66px; top: 16px; width: 58px; height: 26px; border-radius: 3px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.tp-reel { position: absolute; top: 7px; width: 44px; height: 44px; }
+.tp-reel.l { left: 7px; } .tp-reel.r { left: 139px; }
+.tp-reel svg { display: block; animation: tp-spin 2.6s linear infinite; animation-play-state: paused; }
+.tape.playing .tp-reel svg { animation-play-state: running; }
+@keyframes tp-spin { to { transform: rotate(-360deg); } }
+.tp-ch { position: absolute; right: 8px; top: 16px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #F1E8D2; font-family: 'Space Mono', monospace; font-weight: 700; line-height: 1; }
+.tp-ch .s { font-size: 9px; letter-spacing: .08em; } .tp-ch .n { font-size: 24px; }
+.tp-foot { position: absolute; left: 14px; right: 14px; top: 122px; display: flex; justify-content: space-between; gap: 10px; font: 700 10px 'Space Mono', monospace; letter-spacing: .08em; color: #4A443A; }
+.tp-foot span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-base { position: absolute; left: 62px; right: 62px; top: 158px; bottom: 0; background: #3B3935; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
+.tp-base i { position: absolute; top: 13px; width: 12px; height: 12px; border-radius: 6px; background: #1B1917; }
+.tp-base i:nth-child(1) { left: 42px; } .tp-base i:nth-child(2) { right: 42px; }
+.tp-base i:nth-child(3) { left: 50%; top: 15px; margin-left: -14px; width: 28px; height: 8px; border-radius: 2px; }
+.tp-info { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-ctr { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 4px; background: #1A1918; min-height: 30px; }
+.tp-ctr b { width: 17px; height: 24px; border-radius: 2px; background: linear-gradient(#0E0E0E, #2E2E2E 50%, #0E0E0E); color: #F2EEE4; font: 700 15px 'Space Mono', monospace; display: flex; align-items: center; justify-content: center; }
+.tp-ctr i { color: #F2EEE4; font: 700 14px 'Space Mono', monospace; font-style: normal; }
+.tp-rem { font: 700 11px 'Space Mono', monospace; letter-spacing: .06em; color: #5E574A; text-align: right; }
+.tp-deck { display: flex; flex-direction: column; gap: 6px; }
+.tp-keys-l { display: flex; gap: 6px; padding: 0 8px; font: 700 11px 'Space Mono', monospace; letter-spacing: .06em; color: #5E574A; }
+.tp-keys-l span { flex: 1; text-align: center; white-space: nowrap; }
+.tp-keys { display: flex; gap: 6px; padding: 8px 8px 14px; border-radius: 10px; background: #2A2723; }
+.tp-key { flex: 1; min-width: 0; height: clamp(64px, 10.5vh, 88px); border-radius: 4px 4px 8px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #E2DCCD; background: linear-gradient(#5B5853, #45423D); box-shadow: 0 6px 0 #171513, inset 0 1px 0 rgba(255,255,255,.15); transition: transform .06s, box-shadow .06s; }
+.tp-key::after { content: ''; display: block; width: 30px; height: 4px; background-image: radial-gradient(circle, rgba(0,0,0,.45) 1.5px, transparent 2px); background-size: 6px 4px; }
+.tp-key.down, .tp-key:active { color: #CFC8B8; background: linear-gradient(#3E3B37, #34312D); box-shadow: 0 1px 0 #171513, inset 0 3px 5px rgba(0,0,0,.5); transform: translateY(5px); }
+.tp-key.play.down { color: var(--red); }
+.tp-key:focus-visible { outline-color: #F1E8D2; }
+@media (prefers-reduced-motion: reduce) { .tp-reel svg { animation: none; } .tp-knob, .tp-spool { transition: none; } }

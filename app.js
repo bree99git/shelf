@@ -74,7 +74,8 @@ const S = {
   pb: null, pbAt: 0, live: null,          // playback from Spotify, when it was read, and which book/chapter it is
   nowBookId: LS.get('nowBookId', null),
   finished: LS.get('finished', {}), lastPlayed: LS.get('lastPlayed', {}),
-  sleep: { mode: 0, endsAt: 0 }, sheet: null
+  sleep: { mode: 0, endsAt: 0 }, sheet: null,
+  skin: LS.get('skin', 'nothing')         // player look: 'nothing' or 'tape'
 };
 
 /* ---------- Spotify sign-in (Authorization Code with PKCE: no server, no secret) ---------- */
@@ -538,6 +539,7 @@ function renderPlayer() {
   }
   const p = prog(b.id);
   const playing = S.live && S.live.bookId === b.id && S.pb && S.pb.is_playing;
+  if (S.skin === 'tape') return renderTape(b, p, playing);
   const sl = SLEEP[S.sleep.mode];
   return '<main class="screen player">' +
     '<div class="topbar"><a class="circle" href="#/" aria-label="Close player">' + I.down + '</a><div class="label grow center">NOW PLAYING</div>' +
@@ -562,6 +564,71 @@ function deviceLine(playing) {
   return (playing ? 'PLAYING IN SPOTIFY' : 'PAUSED') + (d ? ' · ' + esc(String(d.name).toUpperCase()) : '');
 }
 
+/* ---------- "Story tape" skin: an 80s cassette deck for the player screen ---------- */
+const REEL = '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#EDE6D5"/><circle cx="22" cy="10" r="5" fill="#26231F"/><circle cx="32.4" cy="28" r="5" fill="#26231F"/><circle cx="11.6" cy="28" r="5" fill="#26231F"/><circle cx="22" cy="22" r="5.5" fill="#26231F"/><path d="M22 16.5v3M22 24.5v3M16.5 22h3M24.5 22h3" stroke="#EDE6D5" stroke-width="1.6"/></svg>';
+const TK = {
+  rew: '<svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M11 3v14L2 10zM21 3v14l-9-7z"/></svg>',
+  ff: '<svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M3 3v14l9-7zM13 3v14l9-7z"/></svg>',
+  play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg>',
+  pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
+  eject: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l8 10H4zM4 17h16v3H4z"/></svg>'
+};
+function renderTape(b, p, playing) {
+  const live = S.live && S.live.bookId === b.id && S.pb;
+  const fs = Math.max(14, Math.min(23, Math.floor(258 / (Math.max(b.title.length, 1) * 0.56))));
+  const dev = S.pb && S.pb.device ? String(S.pb.device.name).toUpperCase() : 'SPEAKER';
+  const sl = SLEEP[S.sleep.mode];
+  return '<main class="screen tape' + (playing ? ' playing' : '') + '">' +
+    '<div class="tp-top"><a class="tp-btn" href="#/" aria-label="Close player">' + I.down + '</a>' +
+      '<div class="tp-brand">SHELF · STORY TAPE</div>' +
+      '<a class="tp-btn" href="#/book/' + esc(b.id) + '" aria-label="Chapters">' + I.list + '</a></div>' +
+    '<div class="tp-grille" aria-hidden="true"></div>' +
+    '<div class="tp-row">' +
+      '<button class="tp-sleep" data-action="sleep" aria-label="Sleep timer: ' + sl[0] + '"><span class="tp-sleep-l">SLEEP</span>' +
+        '<span class="tp-sw"><span class="tp-track"><span class="tp-knob" style="left:' + (3 + S.sleep.mode * 32) + 'px"></span></span>' +
+        '<span class="tp-ticks"><span>OFF</span><span>15</span><span>30</span><span>CH</span></span></span></button>' +
+      '<button class="tp-dev" data-action="devices" aria-label="Choose speaker"><span class="tp-led"></span><span class="tp-dev-n">' + esc(dev) + '</span></button>' +
+    '</div>' +
+    '<div class="tp-bezel"><div class="tp-win"><div class="tp-cass">' +
+      '<i class="tp-screw" style="left:5px;top:5px"></i><i class="tp-screw" style="right:5px;top:5px"></i><i class="tp-screw" style="left:5px;bottom:5px"></i><i class="tp-screw" style="right:5px;bottom:5px"></i>' +
+      '<div class="tp-label"><h1 class="tp-title" style="font-size:' + fs + 'px">' + esc(b.title) + '</h1>' +
+        '<div class="tp-band"><div class="tp-side">A<span>SIDE</span></div>' +
+          '<div class="tp-reelwin" aria-hidden="true"><i class="tp-spool" id="tp-sl"></i><i class="tp-spool" id="tp-sr"></i><i class="tp-glass"></i>' +
+            '<div class="tp-reel l">' + REEL + '</div><div class="tp-reel r">' + REEL + '</div></div>' +
+          '<div class="tp-ch"><span class="s">CH</span><span class="n">' + (p ? p.cur + 1 : '–') + '</span><span class="s">/ ' + (p ? p.n : '–') + '</span></div></div>' +
+        '<div class="tp-foot"><span>' + esc(b.authors.toUpperCase()) + '</span><span>' + (p ? fmtHM(p.total) : '') + '</span></div></div>' +
+      '<div class="tp-base" aria-hidden="true"><i></i><i></i><i></i></div>' +
+    '</div></div>' +
+    '<div class="tp-info"><div class="tp-ctr" id="tp-ctr" role="img" aria-label="Time in chapter"></div><div class="tp-rem" id="tp-rem"></div></div></div>' +
+    '<div class="tp-deck"><div class="tp-keys-l" aria-hidden="true"><span>REW 30</span><span>PLAY</span><span>PAUSE</span><span>FF 30</span><span>EJECT</span></div>' +
+      '<div class="tp-keys">' +
+        '<button class="tp-key" data-action="skip" data-d="-30000" aria-label="Back 30 seconds">' + TK.rew + '</button>' +
+        '<button class="tp-key play' + (playing ? ' down' : '') + '" data-action="tape-play" aria-label="Play" aria-pressed="' + !!playing + '">' + TK.play + '</button>' +
+        '<button class="tp-key' + (live && !playing ? ' down' : '') + '" data-action="tape-pause" aria-label="Pause" aria-pressed="' + !!(live && !playing) + '">' + TK.pause + '</button>' +
+        '<button class="tp-key" data-action="skip" data-d="30000" aria-label="Forward 30 seconds">' + TK.ff + '</button>' +
+        '<a class="tp-key" href="#/" aria-label="Eject, back to your shelf">' + TK.eject + '</a>' +
+      '</div></div>' +
+  '</main>';
+}
+function updateTape(pos, dur, bookLeft) {
+  const ctr = document.getElementById('tp-ctr');
+  if (!ctr) return;
+  const s = Math.max(0, Math.floor(pos / 1000));
+  const t = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  if (ctr.dataset.t !== t) {
+    ctr.dataset.t = t;
+    ctr.innerHTML = [...t].map((c) => c === ':' ? '<i>:</i>' : '<b>' + c + '</b>').join('');
+    ctr.setAttribute('aria-label', 'Time in chapter ' + t);
+  }
+  const rem = '−' + fmtClock(dur - pos) + ' · ' + fmtHMWords(bookLeft).toUpperCase() + ' IN BOOK';
+  const re = document.getElementById('tp-rem');
+  if (re.textContent !== rem) re.textContent = rem;
+  const f = dur ? Math.min(1, Math.max(0, pos / dur)) : 0;
+  const spool = (id, cx, d) => { const el = document.getElementById(id); el.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (cx - d / 2) + 'px;top:' + (29 - d / 2) + 'px'; };
+  spool('tp-sl', 29, Math.round(48 + 40 * f));
+  spool('tp-sr', 161, Math.round(48 + 40 * (1 - f)));
+}
+
 function updateLive() {
   if (S.view !== 'player') return;
   const b = S.nowBookId && bookById(S.nowBookId);
@@ -575,6 +642,7 @@ function updateLive() {
   if (isLive && L && S.live.idx >= 0) {
     bookLeft = L.slice(S.live.idx + 1).reduce((s, c) => s + (c.played ? 0 : c.dur - Math.min(c.resume, c.dur)), 0) + (dur - pos);
   }
+  if (S.skin === 'tape') return updateTape(pos, dur, bookLeft);
   const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
   set('np-el', fmtClock(pos));
   set('np-rem', '−' + fmtClock(dur - pos));
@@ -648,7 +716,10 @@ async function openDevices(none) {
     '<a class="pill light" href="spotify:" data-action="noop-link">OPEN SPOTIFY</a>', 'Choose speaker');
 }
 function openMenu() {
-  showSheet('<div class="label">SHELF</div>' +
+  const skin = (id, name) => '<button class="dev' + (S.skin === id ? ' on' : '') + '" data-action="skin" data-v="' + id + '" aria-pressed="' + (S.skin === id) + '">' +
+    '<span class="dev-name">' + name + '</span><span class="label tiny">' + (S.skin === id ? 'ON' : '') + '</span></button>';
+  showSheet('<div class="label">PLAYER LOOK</div>' + skin('nothing', 'Nothing') + skin('tape', 'Story tape') +
+    '<div class="label" style="padding-top:10px">SHELF</div>' +
     '<button class="dev" data-action="refresh"><span class="dev-name">Refresh library</span></button>' +
     (S.demo ? '<button class="dev" data-action="exit-demo"><span class="dev-name">Leave sample mode</span></button>'
       : '<button class="dev" data-action="signout"><span class="dev-name">Disconnect Spotify</span></button>') +
@@ -690,6 +761,9 @@ document.addEventListener('click', async (ev) => {
     }
     case 'jump': { const p = prog(S.bookId); const r = p && document.getElementById('ch-' + p.cur); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); break; }
     case 'toggle': togglePlay(); break;
+    case 'tape-play': if (!(S.live && S.pb && S.pb.is_playing && S.live.bookId === S.nowBookId)) togglePlay(); break;
+    case 'tape-pause': if (S.live && S.pb && S.pb.is_playing) togglePlay(); break;
+    case 'skin': S.skin = el.dataset.v; LS.set('skin', S.skin); closeSheet(); render(); toast(S.skin === 'tape' ? 'Story tape on. Open the player to see it.' : 'Nothing look on.'); break;
     case 'skip': seekTo(estPos() + Number(el.dataset.d)); break;
     case 'scrub': {
       if (!S.pb || !S.live || !S.pb.item) break;

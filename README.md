@@ -33,6 +33,7 @@ No server and no secrets: sign-in uses Spotify's PKCE flow, and your Client ID a
 - **Sleep timer**: 15 min, 30 min or end of chapter. Shelf has to stay open on screen for it to fire, because iOS freezes web apps in the background. For falling asleep, Spotify's own sleep timer is more reliable.
 - **Speed**: Spotify doesn't let other apps change it. Set it in the Spotify app; it sticks.
 - **Mark finished** (✓ on a book) is saved on your phone only.
+- **Player look**: ••• menu → Nothing or Story tape. Story tape turns the player into an 80s cassette deck (piano keys, spinning reels, rolling counter, SLEEP slide switch). The choice is saved on your phone.
 
 ## Testing on this Mac
 
